@@ -1,0 +1,50 @@
+export const colors = {
+  background: '#f7f7f2',
+  surface: '#ffffff',
+  surfaceSoft: '#f4f7f2',
+  surfaceMuted: '#fafbf9',
+  text: '#202124',
+  textStrong: '#111827',
+  textMuted: '#65706a',
+  textSubtle: '#94a3b8',
+  border: '#d8ded9',
+  borderSoft: '#edf0ed',
+  primary: '#205f4b',
+  primaryPressed: '#174737',
+  primarySoft: '#eaf4ee',
+  danger: '#b42318',
+  overlay: 'rgba(0, 0, 0, 0.20)',
+  calendar: {
+    saturdayText: '#2563a9',
+    saturdayBackground: '#f3f8ff',
+    sundayBackground: '#fff4f3',
+    holidayBackground: '#fff0ed',
+  },
+  assignee: {
+    self: {
+      background: '#e8f2ff',
+      border: '#005ab5',
+      text: '#004c99',
+    },
+    partner: {
+      background: '#fff0e0',
+      border: '#d55e00',
+      text: '#9f4300',
+    },
+    both: {
+      background: '#f2f3f5',
+      border: '#111827',
+      text: '#111827',
+    },
+    whoever: {
+      background: '#e5f7f8',
+      border: '#007c89',
+      text: '#005a63',
+    },
+    unknown: {
+      background: '#ffffff',
+      border: '#94a3b8',
+      text: '#475569',
+    },
+  },
+} as const;

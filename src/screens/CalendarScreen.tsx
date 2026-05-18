@@ -31,6 +31,8 @@ import {
   CalendarCellAssigneeTone,
 } from '../utils/calendarCellPresentation';
 import { CalendarDateTone, getCalendarDateTone } from '../utils/japaneseHolidays';
+import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 
 type CalendarScreenProps = {
   db: Firestore;
@@ -470,11 +472,11 @@ function renderDayCell({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: 8,
+    gap: spacing.md,
     paddingHorizontal: 0,
     paddingTop: 8,
   },
@@ -486,25 +488,25 @@ const styles = StyleSheet.create({
   },
   monthButton: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
     height: 40,
     justifyContent: 'center',
     width: 40,
   },
   monthButtonText: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 26,
     fontWeight: '600',
     lineHeight: 30,
   },
   monthTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 22,
     fontWeight: '800',
   },
   monthTitleButton: {
-    borderRadius: 8,
+    borderRadius: radius.lg,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
@@ -512,27 +514,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   weekLabel: {
-    color: '#68706b',
+    color: colors.textMuted,
     flex: 1,
     fontSize: 12,
     fontWeight: '800',
     textAlign: 'center',
   },
   weekLabelSaturday: {
-    color: '#2563a9',
+    color: colors.calendar.saturdayText,
   },
   weekLabelSunday: {
-    color: '#b42318',
+    color: colors.danger,
   },
   monthGridFrame: {
     overflow: 'hidden',
   },
   monthPage: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
   },
   monthGrid: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderWidth: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -540,7 +542,7 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     alignItems: 'stretch',
-    borderColor: '#edf0ed',
+    borderColor: colors.borderSoft,
     borderTopWidth: 1,
     paddingHorizontal: 3,
     paddingVertical: 4,
@@ -549,33 +551,33 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1,
   },
   otherMonthCell: {
-    backgroundColor: '#fafbf9',
+    backgroundColor: colors.surfaceMuted,
   },
   todayCell: {
-    backgroundColor: '#eaf4ee',
+    backgroundColor: colors.primarySoft,
   },
   selectedDayCell: {
-    backgroundColor: '#205f4b',
+    backgroundColor: colors.primary,
   },
   dayText: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
   },
   otherMonthText: {
-    color: '#a2aaa5',
+    color: colors.textSubtle,
   },
   selectedDayText: {
-    color: '#ffffff',
+    color: colors.surface,
   },
   cellItemsArea: {
-    gap: 2,
-    marginTop: 2,
+    gap: spacing.xs,
+    marginTop: spacing.xs,
   },
   cellItemPill: {
     alignItems: 'center',
-    borderRadius: 4,
+    borderRadius: radius.sm,
     borderWidth: 1,
     flexDirection: 'row',
     minHeight: 15,
@@ -583,7 +585,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   cellItemTitle: {
-    color: '#202124',
+    color: colors.text,
     flex: 1,
     fontSize: 10,
     fontWeight: '700',
@@ -597,35 +599,35 @@ const styles = StyleSheet.create({
     width: 28,
   },
   cellOverflowText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '900',
     letterSpacing: 1,
     lineHeight: 12,
   },
   cellOverflowSelected: {
-    color: '#ffffff',
+    color: colors.surface,
   },
   mutedText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   monthPickerBackdrop: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.28)',
+    backgroundColor: colors.overlay,
     flex: 1,
     justifyContent: 'center',
     padding: 20,
   },
   monthPickerPanel: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     gap: 18,
     padding: 18,
     width: '100%',
@@ -637,20 +639,20 @@ const styles = StyleSheet.create({
   },
   monthPickerYearButton: {
     alignItems: 'center',
-    backgroundColor: '#f2f5f3',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceSoft,
+    borderRadius: radius.lg,
     height: 40,
     justifyContent: 'center',
     width: 48,
   },
   monthPickerYearButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 26,
     fontWeight: '900',
     lineHeight: 28,
   },
   monthPickerYearText: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 22,
     fontWeight: '900',
   },
@@ -661,28 +663,28 @@ const styles = StyleSheet.create({
   },
   monthPickerMonthButton: {
     alignItems: 'center',
-    backgroundColor: '#f7f7f2',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 44,
     justifyContent: 'center',
     width: '31%',
   },
   monthPickerMonthButtonSelected: {
-    backgroundColor: '#205f4b',
-    borderColor: '#205f4b',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   monthPickerMonthText: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 15,
     fontWeight: '800',
   },
   monthPickerMonthTextSelected: {
-    color: '#ffffff',
+    color: colors.surface,
   },
   undatedTaskRowText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -690,49 +692,49 @@ const styles = StyleSheet.create({
 
 const cellToneStyles = StyleSheet.create<Record<CalendarCellAssigneeTone, object>>({
   self: {
-    backgroundColor: '#e8f2ff',
-    borderColor: '#005ab5',
+    backgroundColor: colors.assignee.self.background,
+    borderColor: colors.assignee.self.border,
   },
   partner: {
-    backgroundColor: '#fff0e0',
-    borderColor: '#d55e00',
+    backgroundColor: colors.assignee.partner.background,
+    borderColor: colors.assignee.partner.border,
   },
   both: {
-    backgroundColor: '#f2f3f5',
-    borderColor: '#111827',
+    backgroundColor: colors.assignee.both.background,
+    borderColor: colors.assignee.both.border,
   },
   whoever: {
-    backgroundColor: '#e5f7f8',
-    borderColor: '#007c89',
+    backgroundColor: colors.assignee.whoever.background,
+    borderColor: colors.assignee.whoever.border,
   },
   unknown: {
-    backgroundColor: '#ffffff',
-    borderColor: '#94a3b8',
+    backgroundColor: colors.assignee.unknown.background,
+    borderColor: colors.assignee.unknown.border,
   },
 });
 
 const dateToneCellStyles = StyleSheet.create<Record<CalendarDateTone, object>>({
   weekday: {},
   saturday: {
-    backgroundColor: '#f3f8ff',
+    backgroundColor: colors.calendar.saturdayBackground,
   },
   sunday: {
-    backgroundColor: '#fff4f3',
+    backgroundColor: colors.calendar.sundayBackground,
   },
   holiday: {
-    backgroundColor: '#fff0ed',
+    backgroundColor: colors.calendar.holidayBackground,
   },
 });
 
 const dateToneTextStyles = StyleSheet.create<Record<CalendarDateTone, object>>({
   weekday: {},
   saturday: {
-    color: '#2563a9',
+    color: colors.calendar.saturdayText,
   },
   sunday: {
-    color: '#b42318',
+    color: colors.danger,
   },
   holiday: {
-    color: '#b42318',
+    color: colors.danger,
   },
 });
