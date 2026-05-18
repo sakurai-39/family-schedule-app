@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CalendarItem } from '../types/CalendarItem';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 import { AssigneeBadge, AssigneeBadgeTone } from './AssigneeBadge';
 import {
   calculateTargetDate,
@@ -27,15 +29,10 @@ export function CalendarItemCard({
   const itemKindLabel = item.type === 'event' ? '予定' : 'タスク';
   const timeLabel = formatItemTime(item);
   const targetPeriodLabel = getTargetPeriodLabel(item, new Date());
+  const accentStyle = getAssigneeAccentStyle(assigneeTone);
 
   return (
-    <View
-      style={[
-        styles.card,
-        item.type === 'event' ? styles.eventCard : item.dueAt ? styles.taskCard : styles.todoCard,
-        item.isCompleted && styles.completedCard,
-      ]}
-    >
+    <View style={[styles.card, accentStyle, item.isCompleted && styles.completedCard]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: item.isCompleted, disabled: isUpdating }}
@@ -53,7 +50,9 @@ export function CalendarItemCard({
         style={styles.body}
       >
         <View style={styles.metaRow}>
-          <Text style={styles.kindLabel}>{itemKindLabel}</Text>
+          <View style={styles.kindChip}>
+            <Text style={styles.kindLabel}>{itemKindLabel}</Text>
+          </View>
           {timeLabel ? <Text style={styles.timeLabel}>{timeLabel}</Text> : null}
           {targetPeriodLabel ? <Text style={styles.timeLabel}>{targetPeriodLabel}</Text> : null}
         </View>
@@ -63,6 +62,21 @@ export function CalendarItemCard({
       </Pressable>
     </View>
   );
+}
+
+function getAssigneeAccentStyle(tone: AssigneeBadgeTone) {
+  switch (tone) {
+    case 'self':
+      return styles.selfAccent;
+    case 'partner':
+      return styles.partnerAccent;
+    case 'both':
+      return styles.bothAccent;
+    case 'whoever':
+      return styles.whoeverAccent;
+    default:
+      return styles.unknownAccent;
+  }
 }
 
 function getTargetPeriodLabel(item: CalendarItem, now: Date): string | null {
@@ -86,31 +100,38 @@ function formatItemTime(item: CalendarItem): string | null {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderLeftWidth: 5,
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderLeftWidth: 4,
+    borderRadius: radius.xl,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
-    padding: 14,
+    gap: spacing.lg,
+    padding: spacing.lg,
+    ...shadows.soft,
   },
-  eventCard: {
-    borderLeftColor: '#cfd6d1',
+  selfAccent: {
+    borderLeftColor: colors.assignee.self.border,
   },
-  taskCard: {
-    borderLeftColor: '#cfd6d1',
+  partnerAccent: {
+    borderLeftColor: colors.assignee.partner.border,
   },
-  todoCard: {
-    borderLeftColor: '#cfd6d1',
+  bothAccent: {
+    borderLeftColor: colors.assignee.both.border,
+  },
+  whoeverAccent: {
+    borderLeftColor: colors.assignee.whoever.border,
+  },
+  unknownAccent: {
+    borderLeftColor: colors.assignee.unknown.border,
   },
   completedCard: {
     opacity: 0.62,
   },
   checkbox: {
     alignItems: 'center',
-    borderColor: '#9aa49e',
-    borderRadius: 11,
+    borderColor: colors.textSubtle,
+    borderRadius: radius.pill,
     borderWidth: 2,
     height: 22,
     justifyContent: 'center',
@@ -118,46 +139,55 @@ const styles = StyleSheet.create({
     width: 22,
   },
   checkboxChecked: {
-    backgroundColor: '#205f4b',
-    borderColor: '#205f4b',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   checkboxText: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '900',
     lineHeight: 16,
   },
   body: {
     flex: 1,
-    gap: 8,
+    gap: spacing.md,
   },
   metaRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  kindChip: {
+    backgroundColor: colors.surfaceSoft,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   kindLabel: {
-    color: '#5e6761',
+    color: colors.textMuted,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   timeLabel: {
-    color: '#5e6761',
+    color: colors.textMuted,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
     lineHeight: 23,
   },
   completedTitle: {
     textDecorationLine: 'line-through',
   },
   memo: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 13,
     lineHeight: 19,
   },
