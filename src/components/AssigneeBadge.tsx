@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 
 export type AssigneeBadgeTone = 'self' | 'partner' | 'both' | 'whoever' | 'unknown';
 
@@ -18,10 +20,10 @@ export function AssigneeBadge({ label, tone }: AssigneeBadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    borderRadius: 6,
+    borderRadius: radius.md,
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   label: {
     fontSize: 12,
@@ -31,41 +33,41 @@ const styles = StyleSheet.create({
 
 const toneStyles = StyleSheet.create({
   self: {
-    backgroundColor: '#e8f2ff',
-    borderColor: '#005ab5',
+    backgroundColor: colors.assignee.self.background,
+    borderColor: colors.assignee.self.border,
   },
   partner: {
-    backgroundColor: '#fff0e0',
-    borderColor: '#d55e00',
+    backgroundColor: colors.assignee.partner.background,
+    borderColor: colors.assignee.partner.border,
   },
   both: {
-    backgroundColor: '#f2f3f5',
-    borderColor: '#111827',
+    backgroundColor: colors.assignee.both.background,
+    borderColor: colors.assignee.both.border,
   },
   whoever: {
-    backgroundColor: '#e5f7f8',
-    borderColor: '#007c89',
+    backgroundColor: colors.assignee.whoever.background,
+    borderColor: colors.assignee.whoever.border,
   },
   unknown: {
-    backgroundColor: '#ffffff',
-    borderColor: '#94a3b8',
+    backgroundColor: colors.assignee.unknown.background,
+    borderColor: colors.assignee.unknown.border,
   },
 });
 
 const labelStyles = StyleSheet.create({
   self: {
-    color: '#004c99',
+    color: colors.assignee.self.text,
   },
   partner: {
-    color: '#9f4300',
+    color: colors.assignee.partner.text,
   },
   both: {
-    color: '#111827',
+    color: colors.assignee.both.text,
   },
   whoever: {
-    color: '#005a63',
+    color: colors.assignee.whoever.text,
   },
   unknown: {
-    color: '#475569',
+    color: colors.assignee.unknown.text,
   },
 });
