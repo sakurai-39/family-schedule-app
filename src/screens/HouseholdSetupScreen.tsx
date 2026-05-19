@@ -5,6 +5,8 @@ import { Firestore } from 'firebase/firestore';
 import { User } from '../types/User';
 import { createHouseholdForUser, updateUser } from '../services/firestore';
 import { joinHouseholdByCode } from '../services/pairing';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 import { normalizeInviteCodeInput } from '../utils/validation';
 
 type HouseholdSetupScreenProps = {
@@ -87,6 +89,7 @@ export function HouseholdSetupScreen({ db, user, onCompleted }: HouseholdSetupSc
             maxLength={6}
             onChangeText={setDisplayName}
             placeholder="例: りょう"
+            placeholderTextColor={colors.textSubtle}
             style={styles.input}
             value={displayName}
           />
@@ -103,6 +106,7 @@ export function HouseholdSetupScreen({ db, user, onCompleted }: HouseholdSetupSc
               maxLength={6}
               onChangeText={handleInviteCodeChange}
               placeholder="482917"
+              placeholderTextColor={colors.textSubtle}
               style={styles.input}
               value={inviteCode}
             />
@@ -134,87 +138,94 @@ export function HouseholdSetupScreen({ db, user, onCompleted }: HouseholdSetupSc
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.xxl,
   },
   content: {
-    gap: 18,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    gap: spacing.xl,
+    padding: spacing.xxl,
+    ...shadows.soft,
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   subtitle: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 16,
     lineHeight: 24,
   },
   modeSwitcher: {
-    backgroundColor: '#e7ece8',
-    borderRadius: 6,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.lg,
     flexDirection: 'row',
-    gap: 4,
+    gap: spacing.sm,
     minHeight: 44,
-    padding: 4,
+    padding: spacing.sm,
   },
   modeButton: {
     alignItems: 'center',
-    borderRadius: 5,
+    borderRadius: radius.md,
     flex: 1,
     justifyContent: 'center',
   },
   activeModeButton: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
+    ...shadows.soft,
   },
   modeButtonText: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 15,
     fontWeight: '700',
   },
   activeModeButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
   },
   fieldGroup: {
-    gap: 8,
-    marginTop: 8,
+    gap: spacing.md,
+    marginTop: spacing.sm,
   },
   label: {
-    color: '#303431',
+    color: colors.text,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   input: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 6,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    color: '#202124',
+    color: colors.text,
     fontSize: 18,
     minHeight: 48,
     paddingHorizontal: 14,
   },
   helperText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 12,
     textAlign: 'right',
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#205f4b',
-    borderRadius: 6,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   primaryButtonText: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: '700',
   },

@@ -16,6 +16,8 @@ import {
   getGoogleSignInStrategy,
   GoogleClientIds,
 } from '../utils/googleAuthConfig';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -124,7 +126,7 @@ export function LoginScreen({ auth, googleClientIds }: LoginScreenProps) {
             <AppleAuthentication.AppleAuthenticationButton
               buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-              cornerRadius={6}
+              cornerRadius={radius.lg}
               onPress={handleApplePress}
               style={styles.appleButton}
             />
@@ -143,42 +145,48 @@ export function LoginScreen({ auth, googleClientIds }: LoginScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: colors.background,
     flex: 1,
-    backgroundColor: '#f7f7f2',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.xxl,
   },
   content: {
-    gap: 18,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    gap: spacing.xl,
+    padding: spacing.xxl,
+    ...shadows.soft,
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 34,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   subtitle: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 16,
     lineHeight: 24,
   },
   buttonGroup: {
-    gap: 12,
+    gap: spacing.lg,
     marginTop: 14,
   },
   googleButton: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#d5d9d6',
-    borderRadius: 6,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    minHeight: 48,
     justifyContent: 'center',
+    minHeight: 48,
     paddingHorizontal: 16,
   },
   googleButtonText: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '800',
   },
   disabledButton: {
     opacity: 0.45,
@@ -191,12 +199,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   notice: {
-    color: '#6b5f25',
+    color: colors.textMuted,
     fontSize: 13,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
