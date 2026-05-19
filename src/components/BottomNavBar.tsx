@@ -82,32 +82,48 @@ export function BottomNavBar({
         style={[
           styles.popupArea,
           {
-            bottom: bottomInset + 96,
+            bottom: bottomInset + 92,
             opacity: popupOpacity,
             transform: [{ translateY: popupTranslateY }],
           },
         ]}
       >
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleAddEvent}
-          style={[styles.popupButton, styles.popupButtonPrimary]}
-        >
-          <Text style={styles.popupButtonText}>予定・タスクを追加</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleAddInbox}
-          style={[styles.popupButton, styles.popupButtonSecondary]}
-        >
-          <Text style={styles.popupButtonTextSecondary}>とりあえずメモ</Text>
-        </Pressable>
+        <View style={styles.sheet}>
+          <Text style={styles.sheetTitle}>追加する</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleAddInbox}
+            style={({ pressed }) => [styles.sheetOption, pressed && styles.pressedOption]}
+          >
+            <View style={styles.sheetIconCircle}>
+              <Text style={styles.sheetIconText}>+</Text>
+            </View>
+            <View style={styles.sheetOptionTextArea}>
+              <Text style={styles.sheetOptionTitle}>サッと追加</Text>
+              <Text style={styles.sheetOptionDescription}>1行入力でさっとメモ</Text>
+            </View>
+            <Text style={styles.sheetArrow}>›</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleAddEvent}
+            style={({ pressed }) => [styles.sheetOption, pressed && styles.pressedOption]}
+          >
+            <View style={styles.sheetIconCircle}>
+              <Text style={styles.sheetIconText}>＋</Text>
+            </View>
+            <View style={styles.sheetOptionTextArea}>
+              <Text style={styles.sheetOptionTitle}>詳しく追加</Text>
+              <Text style={styles.sheetOptionDescription}>予定・タスクを詳細に入力</Text>
+            </View>
+            <Text style={styles.sheetArrow}>›</Text>
+          </Pressable>
+        </View>
       </Animated.View>
 
       <View style={[styles.bar, { paddingBottom: bottomInset }]}>
         <Pressable accessibilityRole="button" onPress={onOpenInbox} style={styles.sideButton}>
           <NavIcon name="memo" />
-          <Text style={styles.sideButtonLabel}>未整理</Text>
           <Text style={styles.sideButtonLabel}>メモ</Text>
         </Pressable>
 
@@ -126,7 +142,6 @@ export function BottomNavBar({
               </View>
             ) : null}
           </View>
-          <Text style={styles.sideButtonLabel}>いつかやる</Text>
           <Text style={styles.sideButtonLabel}>タスク</Text>
         </Pressable>
 
@@ -217,40 +232,73 @@ const styles = StyleSheet.create({
     top: -2000,
   },
   popupArea: {
-    alignItems: 'center',
-    flexDirection: 'column',
-    gap: spacing.lg,
-    justifyContent: 'center',
+    alignItems: 'stretch',
     left: 0,
-    paddingHorizontal: spacing.xxl,
+    paddingHorizontal: spacing.xl,
     position: 'absolute',
     right: 0,
   },
-  popupButton: {
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    minHeight: 44,
-    minWidth: 196,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xxl,
-  },
-  popupButtonPrimary: {
-    backgroundColor: colors.primary,
-  },
-  popupButtonSecondary: {
+  sheet: {
     backgroundColor: colors.surface,
-    borderColor: colors.primary,
-    borderWidth: 1.5,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    gap: spacing.md,
+    padding: spacing.xl,
+    ...shadows.floating,
   },
-  popupButtonText: {
+  sheetTitle: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  sheetOption: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.lg,
+    minHeight: 64,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  pressedOption: {
+    backgroundColor: colors.surfaceSoft,
+  },
+  sheetIconCircle: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    height: 34,
+    justifyContent: 'center',
+    width: 34,
+  },
+  sheetIconText: {
     color: colors.surface,
-    fontSize: 14,
+    fontSize: 24,
+    fontWeight: '800',
+    lineHeight: 28,
+  },
+  sheetOptionTextArea: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  sheetOptionTitle: {
+    color: colors.text,
+    fontSize: 15,
     fontWeight: '800',
   },
-  popupButtonTextSecondary: {
-    color: colors.primary,
-    fontSize: 14,
-    fontWeight: '800',
+  sheetOptionDescription: {
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  sheetArrow: {
+    color: colors.textMuted,
+    fontSize: 26,
+    fontWeight: '600',
   },
   bar: {
     alignItems: 'center',
@@ -270,9 +318,9 @@ const styles = StyleSheet.create({
   },
   sideButtonLabel: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
-    lineHeight: 11,
+    lineHeight: 14,
   },
   iconFrame: {
     alignItems: 'center',
@@ -391,7 +439,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.notification,
     borderColor: colors.surface,
     borderRadius: radius.pill,
     borderWidth: 1.5,
