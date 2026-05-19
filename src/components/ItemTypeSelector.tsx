@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ScheduleDraftKind } from '../utils/scheduleDraft';
+import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 
 type ItemTypeSelectorProps = {
   value: ScheduleDraftKind;
@@ -35,27 +37,27 @@ export function ItemTypeSelector({ value, onChange }: ItemTypeSelectorProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#e7ece8',
-    borderRadius: 8,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.lg,
     flexDirection: 'row',
-    padding: 4,
+    padding: spacing.sm,
   },
   option: {
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: radius.md,
     flex: 1,
     minHeight: 42,
     justifyContent: 'center',
   },
   activeOption: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
   },
   optionText: {
-    color: '#65706a',
+    color: colors.textMuted,
     fontSize: 14,
     fontWeight: '800',
   },
   activeOptionText: {
-    color: '#205f4b',
+    color: colors.primary,
   },
 });
