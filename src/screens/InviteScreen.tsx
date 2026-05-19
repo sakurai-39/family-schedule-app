@@ -4,6 +4,8 @@ import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Firestore } from 'firebase/firestore';
 import { User } from '../types/User';
 import { generateInviteCode } from '../services/pairing';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 
 type InviteScreenProps = {
   db: Firestore;
@@ -128,82 +130,88 @@ export function InviteScreen({ db, user, onBack }: InviteScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.xxl,
   },
   content: {
-    gap: 18,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    gap: spacing.xl,
+    padding: spacing.xxl,
+    ...shadows.soft,
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   subtitle: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 16,
     lineHeight: 24,
   },
   codeArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 6,
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    gap: 8,
-    padding: 18,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   codeLabel: {
-    color: '#303431',
+    color: colors.text,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   codeValue: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 40,
     fontVariant: ['tabular-nums'],
-    fontWeight: '700',
+    fontWeight: '800',
     letterSpacing: 0,
   },
   helperText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
   },
   statusText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 14,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#205f4b',
-    borderRadius: 6,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   primaryButtonText: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: '700',
   },
   secondaryButton: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#205f4b',
-    borderRadius: 6,
+    backgroundColor: colors.surface,
+    borderColor: colors.primary,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   secondaryButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -213,7 +221,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   textButtonText: {
-    color: '#5d625e',
+    color: colors.textMuted,
     fontSize: 15,
     fontWeight: '600',
   },
