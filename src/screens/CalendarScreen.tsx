@@ -416,7 +416,8 @@ function renderDayCell({
   userId: string;
 }) {
   const dateTone = getCalendarDateTone(day.date);
-  const hasOverflow = items.length > MAX_ITEMS_PER_CELL;
+  const hiddenItemCount = Math.max(0, items.length - MAX_ITEMS_PER_CELL);
+  const hasOverflow = hiddenItemCount > 0;
   const visibleItems = items.slice(0, MAX_ITEMS_PER_CELL);
 
   return (
@@ -446,7 +447,7 @@ function renderDayCell({
       </Text>
       <View style={styles.cellItemsArea}>
         {visibleItems.map((item) => {
-          const presentation = buildCalendarCellPresentation(item, userId, 8);
+          const presentation = buildCalendarCellPresentation(item, userId, 24);
           return (
             <View
               key={item.itemId}
@@ -455,18 +456,31 @@ function renderDayCell({
               <Text numberOfLines={1} style={styles.cellItemTitle}>
                 {presentation.title}
               </Text>
+              <AssigneeDots tone={presentation.assigneeTone} />
             </View>
           );
         })}
         {hasOverflow ? (
           <View style={styles.cellOverflowRow}>
             <Text style={[styles.cellOverflowText, isSelected && styles.cellOverflowSelected]}>
-              …
+              +{hiddenItemCount}件
             </Text>
           </View>
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+function AssigneeDots({ tone }: { tone: CalendarCellAssigneeTone }) {
+  const dotTones: CalendarCellAssigneeTone[] = tone === 'both' ? ['self', 'partner'] : [tone];
+
+  return (
+    <View style={styles.assigneeDots}>
+      {dotTones.map((dotTone) => (
+        <View key={dotTone} style={[styles.assigneeDot, assigneeDotStyles[dotTone]]} />
+      ))}
+    </View>
   );
 }
 
@@ -478,21 +492,23 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingHorizontal: 0,
-    paddingTop: 8,
+    paddingTop: spacing.md,
   },
   monthHeader: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.xl,
   },
   monthButton: {
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    height: 40,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    height: 44,
     justifyContent: 'center',
-    width: 40,
+    width: 44,
   },
   monthButtonText: {
     color: colors.text,
@@ -502,7 +518,7 @@ const styles = StyleSheet.create({
   },
   monthTitle: {
     color: colors.text,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '800',
   },
   monthTitleButton: {
@@ -534,7 +550,7 @@ const styles = StyleSheet.create({
   },
   monthGrid: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: colors.borderSoft,
     borderWidth: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -542,9 +558,10 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     alignItems: 'stretch',
+    backgroundColor: colors.surface,
     borderColor: colors.borderSoft,
     borderTopWidth: 1,
-    paddingHorizontal: 3,
+    paddingHorizontal: 4,
     paddingVertical: 4,
   },
   dayCellColumnDivider: {
@@ -580,7 +597,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     flexDirection: 'row',
-    minHeight: 15,
+    gap: 3,
+    minHeight: 17,
     overflow: 'hidden',
     paddingHorizontal: 4,
   },
@@ -589,21 +607,32 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 10,
     fontWeight: '700',
-    lineHeight: 12,
+    lineHeight: 13,
+  },
+  assigneeDots: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 2,
+    justifyContent: 'center',
+  },
+  assigneeDot: {
+    borderColor: colors.surface,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    height: 8,
+    width: 8,
   },
   cellOverflowRow: {
     alignItems: 'center',
     alignSelf: 'center',
-    height: 12,
+    height: 14,
     justifyContent: 'center',
-    width: 28,
   },
   cellOverflowText: {
     color: colors.primary,
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '900',
-    letterSpacing: 1,
-    lineHeight: 12,
+    lineHeight: 13,
   },
   cellOverflowSelected: {
     color: colors.surface,
@@ -692,24 +721,42 @@ const styles = StyleSheet.create({
 
 const cellToneStyles = StyleSheet.create<Record<CalendarCellAssigneeTone, object>>({
   self: {
-    backgroundColor: colors.assignee.self.background,
+    backgroundColor: colors.surface,
     borderColor: colors.assignee.self.border,
   },
   partner: {
-    backgroundColor: colors.assignee.partner.background,
+    backgroundColor: colors.surface,
     borderColor: colors.assignee.partner.border,
   },
   both: {
-    backgroundColor: colors.assignee.both.background,
+    backgroundColor: colors.surface,
     borderColor: colors.assignee.both.border,
   },
   whoever: {
-    backgroundColor: colors.assignee.whoever.background,
+    backgroundColor: colors.surface,
     borderColor: colors.assignee.whoever.border,
   },
   unknown: {
     backgroundColor: colors.assignee.unknown.background,
     borderColor: colors.assignee.unknown.border,
+  },
+});
+
+const assigneeDotStyles = StyleSheet.create<Record<CalendarCellAssigneeTone, object>>({
+  self: {
+    backgroundColor: colors.assignee.self.border,
+  },
+  partner: {
+    backgroundColor: colors.assignee.partner.border,
+  },
+  both: {
+    backgroundColor: colors.assignee.both.border,
+  },
+  whoever: {
+    backgroundColor: colors.assignee.whoever.border,
+  },
+  unknown: {
+    backgroundColor: colors.assignee.unknown.border,
   },
 });
 
