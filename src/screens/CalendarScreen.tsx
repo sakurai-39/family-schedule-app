@@ -134,12 +134,12 @@ export function CalendarScreen({
     [undatedTasks]
   );
 
-  const bottomNavReservedHeight = 84 + insets.bottom;
+  const bottomNavReservedHeight = 98 + insets.bottom;
   const pageWidth = Math.max(windowWidth, 1);
   const calendarCellWidth = (pageWidth - 6) / 7;
   const calendarCellHeight = Math.max(
-    92,
-    Math.min(132, Math.floor((windowHeight - bottomNavReservedHeight - insets.top - 86) / 6))
+    104,
+    Math.min(124, Math.floor((windowHeight - bottomNavReservedHeight - insets.top - 104) / 6))
   );
 
   const updateCurrentPageIndex = useCallback((index: number) => {
@@ -456,7 +456,6 @@ function renderDayCell({
               <Text numberOfLines={1} style={styles.cellItemTitle}>
                 {presentation.title}
               </Text>
-              <AssigneeDots tone={presentation.assigneeTone} />
             </View>
           );
         })}
@@ -469,18 +468,6 @@ function renderDayCell({
         ) : null}
       </View>
     </Pressable>
-  );
-}
-
-function AssigneeDots({ tone }: { tone: CalendarCellAssigneeTone }) {
-  const dotTones: CalendarCellAssigneeTone[] = tone === 'both' ? ['self', 'partner'] : [tone];
-
-  return (
-    <View style={styles.assigneeDots}>
-      {dotTones.map((dotTone) => (
-        <View key={dotTone} style={[styles.assigneeDot, assigneeDotStyles[dotTone]]} />
-      ))}
-    </View>
   );
 }
 
@@ -597,10 +584,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 3,
-    minHeight: 17,
+    minHeight: 16,
     overflow: 'hidden',
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
   },
   cellItemTitle: {
     color: colors.text,
@@ -609,23 +595,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 13,
   },
-  assigneeDots: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 2,
-    justifyContent: 'center',
-  },
-  assigneeDot: {
-    borderColor: colors.surface,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    height: 8,
-    width: 8,
-  },
   cellOverflowRow: {
     alignItems: 'center',
     alignSelf: 'center',
-    height: 14,
+    height: 12,
     justifyContent: 'center',
   },
   cellOverflowText: {
@@ -739,24 +712,6 @@ const cellToneStyles = StyleSheet.create<Record<CalendarCellAssigneeTone, object
   unknown: {
     backgroundColor: colors.assignee.unknown.background,
     borderColor: colors.assignee.unknown.border,
-  },
-});
-
-const assigneeDotStyles = StyleSheet.create<Record<CalendarCellAssigneeTone, object>>({
-  self: {
-    backgroundColor: colors.assignee.self.border,
-  },
-  partner: {
-    backgroundColor: colors.assignee.partner.border,
-  },
-  both: {
-    backgroundColor: colors.assignee.both.border,
-  },
-  whoever: {
-    backgroundColor: colors.assignee.whoever.border,
-  },
-  unknown: {
-    backgroundColor: colors.assignee.unknown.border,
   },
 });
 
