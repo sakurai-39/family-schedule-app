@@ -22,6 +22,8 @@ import {
 import { AssigneeSelector } from '../components/AssigneeSelector';
 import { DateTimeInput } from '../components/DateTimeInput';
 import { ItemTypeSelector } from '../components/ItemTypeSelector';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 import {
   createScheduledItem,
   deleteCalendarItem,
@@ -201,7 +203,7 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
                 maxLength={TITLE_MAX_LENGTH}
                 onChangeText={setTitle}
                 placeholder="例: 保育園面談"
-                placeholderTextColor="#8f9791"
+                placeholderTextColor={colors.textSubtle}
                 style={styles.input}
                 value={title}
               />
@@ -259,7 +261,7 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
                 multiline
                 onChangeText={setMemo}
                 placeholder="必要なら詳細を追加"
-                placeholderTextColor="#8f9791"
+                placeholderTextColor={colors.textSubtle}
                 style={[styles.input, styles.memoInput]}
                 textAlignVertical="top"
                 value={memo}
@@ -375,72 +377,73 @@ function TaskTargetPeriodSelector({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     flex: 1,
   },
   flexFill: {
     flex: 1,
   },
   content: {
-    gap: 18,
+    gap: spacing.xl,
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxl,
   },
   header: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.lg,
     justifyContent: 'space-between',
   },
   eyebrow: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '800',
     letterSpacing: 0,
     marginTop: 4,
   },
   headerButton: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 7,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 38,
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
   headerButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
   },
   formArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: 18,
-    padding: 16,
+    gap: spacing.xl,
+    padding: spacing.xl,
+    ...shadows.soft,
   },
   field: {
-    gap: 8,
+    gap: spacing.md,
   },
   label: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 14,
     fontWeight: '800',
   },
   input: {
-    backgroundColor: '#fbfcfb',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
     minHeight: 46,
     paddingHorizontal: 12,
@@ -450,107 +453,109 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   helperText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     lineHeight: 18,
   },
   subLabel: {
-    color: '#4d5751',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '800',
   },
   targetPeriodArea: {
-    gap: 10,
+    gap: spacing.lg,
   },
   targetPeriodOptions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: spacing.md,
   },
   targetPeriodOption: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
   targetPeriodOptionSelected: {
-    backgroundColor: '#e5f1ec',
-    borderColor: '#205f4b',
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   targetPeriodOptionText: {
-    color: '#4d5751',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '800',
   },
   targetPeriodOptionTextSelected: {
-    color: '#205f4b',
+    color: colors.primary,
   },
   toggleRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.lg,
     paddingVertical: 4,
   },
   checkbox: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 5,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.md,
     borderWidth: 1.5,
     height: 22,
     justifyContent: 'center',
     width: 22,
   },
   checkboxChecked: {
-    backgroundColor: '#205f4b',
-    borderColor: '#205f4b',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   checkboxMark: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '800',
     lineHeight: 16,
   },
   toggleLabel: {
-    color: '#202124',
+    color: colors.text,
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#205f4b',
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 14,
+    ...shadows.floating,
   },
   disabledButton: {
-    backgroundColor: '#a7beb4',
+    backgroundColor: colors.textSubtle,
   },
   primaryButtonText: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: '800',
   },
   deleteButton: {
     alignItems: 'center',
-    borderColor: '#b42318',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.danger,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 44,
     justifyContent: 'center',
   },
   deleteButtonText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 15,
     fontWeight: '800',
   },

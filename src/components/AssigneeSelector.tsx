@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AssigneeValue } from '../types/CalendarItem';
+import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 import {
   AssigneeRole,
   deriveRoleSet,
@@ -75,30 +77,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: spacing.md,
   },
   spacer: {
-    width: 4,
+    width: spacing.xs,
   },
   option: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: 14,
   },
   activeOption: {
-    backgroundColor: '#205f4b',
-    borderColor: '#205f4b',
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   optionText: {
-    color: '#4d5751',
+    color: colors.textMuted,
     fontSize: 14,
     fontWeight: '800',
   },
   activeOptionText: {
-    color: '#ffffff',
+    color: colors.primary,
   },
 });

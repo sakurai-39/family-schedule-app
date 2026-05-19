@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { formatDateInput, formatTimeInput, parseDateTimeOrFallback } from '../utils/dateTimeFormat';
+import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 
 type DateTimeInputProps = {
   dateText: string;
@@ -80,37 +82,37 @@ export function DateTimeInput({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.lg,
   },
   disabledContainer: {
     opacity: 0.45,
   },
   field: {
     flex: 1,
-    gap: 7,
+    gap: spacing.sm,
   },
   label: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 13,
     fontWeight: '800',
   },
   input: {
-    backgroundColor: '#fbfcfb',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 46,
     paddingHorizontal: 12,
   },
   disabledInput: {
-    backgroundColor: '#edf0ed',
+    backgroundColor: colors.borderSoft,
   },
   value: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
   },
   placeholder: {
-    color: '#8f9791',
+    color: colors.textSubtle,
   },
 });
