@@ -96,6 +96,18 @@ describe('isValidScheduledItem', () => {
         title: 'meeting',
         assignee: 'user-1',
         startAt: new Date(),
+        endAt: null,
+      })
+    ).toBe(true);
+  });
+  it('accepts a multi-day event draft when endAt is after startAt', () => {
+    expect(
+      isValidScheduledItem({
+        type: 'event',
+        title: 'trip',
+        assignee: 'user-1',
+        startAt: new Date(2026, 4, 8, 9, 0),
+        endAt: new Date(2026, 4, 10, 18, 0),
       })
     ).toBe(true);
   });
@@ -139,6 +151,18 @@ describe('isValidScheduledItem', () => {
         title: 'meeting',
         assignee: 'user-1',
         startAt: null as unknown as Date,
+        endAt: null,
+      })
+    ).toBe(false);
+  });
+  it('rejects an event when endAt is before startAt', () => {
+    expect(
+      isValidScheduledItem({
+        type: 'event',
+        title: 'trip',
+        assignee: 'user-1',
+        startAt: new Date(2026, 4, 10, 18, 0),
+        endAt: new Date(2026, 4, 8, 9, 0),
       })
     ).toBe(false);
   });
@@ -149,6 +173,7 @@ describe('isValidScheduledItem', () => {
         title: '',
         assignee: 'user-1',
         startAt: new Date(),
+        endAt: null,
       })
     ).toBe(false);
   });

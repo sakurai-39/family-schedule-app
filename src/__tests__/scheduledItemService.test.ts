@@ -47,6 +47,7 @@ describe('updateScheduledItem', () => {
       memo: '持ち物確認',
       assignee: 'both',
       startAt,
+      endAt: null,
     });
 
     expect(mockedDoc).toHaveBeenCalledWith(db, 'households/household-1/calendar_items', 'item-1');
@@ -60,6 +61,7 @@ describe('updateScheduledItem', () => {
         assignee: 'both',
         memo: '持ち物確認',
         startAt,
+        endAt: null,
         dueAt: null,
         targetPeriod: null,
         updatedAt: { type: 'serverTimestamp' },
@@ -86,6 +88,7 @@ describe('updateScheduledItem', () => {
       assignee: 'whoever',
       memo: '',
       startAt: null,
+      endAt: null,
       dueAt: null,
       targetPeriod: 'six_months',
       updatedAt: { type: 'serverTimestamp' },
@@ -108,6 +111,7 @@ describe('createScheduledItem', () => {
         memo: '',
         assignee: 'user-1',
         startAt,
+        endAt: null,
       },
       'user-1'
     );
@@ -124,6 +128,7 @@ describe('createScheduledItem', () => {
         title: 'ピアノ搬入下見',
         assignee: null,
         startAt: null,
+        endAt: null,
         dueAt: null,
         targetPeriod: null,
         memo: '',
@@ -143,6 +148,7 @@ describe('createScheduledItem', () => {
       assignee: 'user-1',
       memo: '',
       startAt,
+      endAt: null,
       dueAt: null,
       targetPeriod: null,
       updatedAt: { type: 'serverTimestamp' },
@@ -177,6 +183,7 @@ describe('createScheduledItem', () => {
       assignee: 'both',
       memo: '今月中',
       startAt: null,
+      endAt: null,
       dueAt,
       targetPeriod: null,
       updatedAt: { type: 'serverTimestamp' },

@@ -68,6 +68,17 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
         : applyDefaultTime(props.presetDate),
     [mode, props]
   );
+  const initialHasEndAt = useMemo(
+    () => mode === 'edit' && props.item.type === 'event' && props.item.endAt !== null,
+    [mode, props]
+  );
+  const initialEndDate = useMemo(
+    () =>
+      mode === 'edit' && props.item.type === 'event' && props.item.endAt !== null
+        ? props.item.endAt
+        : initialDate,
+    [initialDate, mode, props]
+  );
   const initialTitle = mode === 'edit' ? props.item.title : '';
   const initialMemo = mode === 'edit' ? props.item.memo : '';
   const initialAssignee: AssigneeValue | null =
@@ -82,6 +93,9 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
   const [assignee, setAssignee] = useState<AssigneeValue | null>(initialAssignee);
   const [dateText, setDateText] = useState(formatDateInput(initialDate));
   const [timeText, setTimeText] = useState(formatTimeInput(initialDate));
+  const [hasEndAt, setHasEndAt] = useState(initialHasEndAt);
+  const [endDateText, setEndDateText] = useState(formatDateInput(initialEndDate));
+  const [endTimeText, setEndTimeText] = useState(formatTimeInput(initialEndDate));
   const [partnerId, setPartnerId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -125,6 +139,8 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
       assignee,
       dateText,
       timeText,
+      endDateText: kind === 'event' && hasEndAt ? endDateText : null,
+      endTimeText: kind === 'event' && hasEndAt ? endTimeText : null,
       hasDueDate: kind === 'event' ? true : hasDueDate,
       targetPeriod: kind === 'task' && !hasDueDate ? targetPeriod : null,
     });
@@ -236,7 +252,43 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
                   <Text style={styles.toggleLabel}>期限を設定しない（いつかやるタスク）</Text>
                 </Pressable>
               ) : null}
-              {kind === 'event' || hasDueDate ? (
+              {kind === 'event' ? (
+                <>
+                  <DateTimeInput
+                    dateText={dateText}
+                    onChangeDate={setDateText}
+                    onChangeTime={setTimeText}
+                    timeText={timeText}
+                  />
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: hasEndAt }}
+                    onPress={() =>
+                      setHasEndAt((current) => {
+                        if (!current) {
+                          setEndDateText(dateText);
+                          setEndTimeText(timeText);
+                        }
+                        return !current;
+                      })
+                    }
+                    style={styles.toggleRow}
+                  >
+                    <View style={[styles.checkbox, hasEndAt && styles.checkboxChecked]}>
+                      {hasEndAt ? <Text style={styles.checkboxMark}>✓</Text> : null}
+                    </View>
+                    <Text style={styles.toggleLabel}>終了日時を設定する</Text>
+                  </Pressable>
+                  {hasEndAt ? (
+                    <DateTimeInput
+                      dateText={endDateText}
+                      onChangeDate={setEndDateText}
+                      onChangeTime={setEndTimeText}
+                      timeText={endTimeText}
+                    />
+                  ) : null}
+                </>
+              ) : hasDueDate ? (
                 <DateTimeInput
                   dateText={dateText}
                   onChangeDate={setDateText}

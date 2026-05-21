@@ -2,6 +2,7 @@ import {
   buildMonthGrid,
   getCalendarDateTapAction,
   getDisplayDate,
+  getDisplayDateKeys,
   getItemsForDate,
   getUndatedTasks,
   splitCompletedItems,
@@ -18,6 +19,7 @@ function item(overrides: Partial<CalendarItem>): CalendarItem {
     title: overrides.title ?? '予定',
     assignee: overrides.assignee ?? 'both',
     startAt: overrides.startAt ?? null,
+    endAt: overrides.endAt ?? null,
     dueAt: overrides.dueAt ?? null,
     targetPeriod: overrides.targetPeriod ?? null,
     memo: overrides.memo ?? '',
@@ -61,6 +63,24 @@ describe('calendarDisplay', () => {
       morning,
       evening,
     ]);
+  });
+
+  it('includes a multi-day event on every local date in its range', () => {
+    const trip = item({
+      itemId: 'trip',
+      startAt: new Date(2026, 4, 7, 9, 0),
+      endAt: new Date(2026, 4, 9, 18, 0),
+    });
+    const task = item({
+      itemId: 'task',
+      type: 'task',
+      startAt: null,
+      dueAt: new Date(2026, 4, 8, 12, 0),
+    });
+
+    expect(getDisplayDateKeys(trip)).toEqual(['2026-05-07', '2026-05-08', '2026-05-09']);
+    expect(getItemsForDate([trip, task], new Date(2026, 4, 8))).toEqual([trip, task]);
+    expect(getItemsForDate([trip, task], new Date(2026, 4, 10))).toEqual([]);
   });
 
   it('selects a date on first tap and opens it when tapped again', () => {

@@ -1,5 +1,7 @@
 import { CalendarItem } from '../types/CalendarItem';
 
+const MAX_EVENT_SPAN_DAYS = 366;
+
 export type CalendarDay = {
   date: Date;
   dateKey: string;
@@ -23,6 +25,37 @@ export function getDisplayDate(item: CalendarItem): Date | null {
   return item.startAt ?? item.dueAt;
 }
 
+export function getDisplayDateKeys(item: CalendarItem): string[] {
+  if (item.status !== 'scheduled') {
+    return [];
+  }
+
+  if (item.type === 'event') {
+    if (!item.startAt) return [];
+
+    const startDate = startOfLocalDay(item.startAt);
+    const endAt = item.endAt ?? null;
+    const endSource =
+      endAt !== null && endAt.getTime() >= item.startAt.getTime() ? endAt : item.startAt;
+    const endDate = startOfLocalDay(endSource);
+    const keys: string[] = [];
+    const current = new Date(startDate);
+
+    while (current.getTime() <= endDate.getTime() && keys.length < MAX_EVENT_SPAN_DAYS) {
+      keys.push(toLocalDateKey(current));
+      current.setDate(current.getDate() + 1);
+    }
+
+    return keys;
+  }
+
+  if (item.dueAt) {
+    return [toLocalDateKey(item.dueAt)];
+  }
+
+  return [];
+}
+
 export function sortScheduledItems(items: CalendarItem[]): CalendarItem[] {
   return [...items].sort((a, b) => {
     const aDate = getDisplayDate(a);
@@ -43,8 +76,7 @@ export function getItemsForDate(items: CalendarItem[], date: Date): CalendarItem
   const targetKey = toLocalDateKey(date);
 
   return sortScheduledItems(items).filter((item) => {
-    const displayDate = getDisplayDate(item);
-    return displayDate !== null && toLocalDateKey(displayDate) === targetKey;
+    return getDisplayDateKeys(item).includes(targetKey);
   });
 }
 
@@ -100,4 +132,8 @@ export function buildMonthGrid(baseDate: Date, today: Date = new Date()): Calend
       isToday: toLocalDateKey(date) === todayKey,
     };
   });
+}
+
+function startOfLocalDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }

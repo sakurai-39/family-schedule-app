@@ -11,6 +11,19 @@ describe('parseLocalDateTime', () => {
     expect(parseLocalDateTime('2026-02-30', '09:30')).toBeNull();
     expect(parseLocalDateTime('2026/05/08', '09:30')).toBeNull();
     expect(parseLocalDateTime('2026-05-08', '24:00')).toBeNull();
+    expect(
+      buildScheduledItemDraft({
+        kind: 'event',
+        title: '帰省',
+        memo: '',
+        assignee: 'both',
+        dateText: '2026-05-10',
+        timeText: '18:00',
+        endDateText: '2026-05-08',
+        endTimeText: '09:30',
+        hasDueDate: true,
+      })
+    ).toEqual({ ok: false, reason: '終了日時は開始日時より後にしてください' });
   });
 });
 
@@ -34,6 +47,33 @@ describe('buildScheduledItemDraft', () => {
         memo: '持ち物を確認',
         assignee: 'both',
         startAt: new Date(2026, 4, 8, 9, 30),
+        endAt: null,
+      },
+    });
+  });
+
+  it('builds a multi-day event draft when an end date is provided', () => {
+    const result = buildScheduledItemDraft({
+      kind: 'event',
+      title: '帰省',
+      memo: '',
+      assignee: 'both',
+      dateText: '2026-05-08',
+      timeText: '09:30',
+      endDateText: '2026-05-10',
+      endTimeText: '18:00',
+      hasDueDate: true,
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      draft: {
+        type: 'event',
+        title: '帰省',
+        memo: '',
+        assignee: 'both',
+        startAt: new Date(2026, 4, 8, 9, 30),
+        endAt: new Date(2026, 4, 10, 18, 0),
       },
     });
   });

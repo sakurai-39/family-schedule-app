@@ -199,6 +199,7 @@ describe('inbox/calendar_items service', () => {
       title: '夫婦デート',
       assignee: 'both',
       startAt,
+      endAt: null,
     });
     const item = await getCalendarItem(aliceDb, householdId, itemId);
     expect(item?.status).toBe('scheduled');
@@ -221,6 +222,7 @@ describe('inbox/calendar_items service', () => {
         title: '何か',
         assignee: 'user-A',
         startAt: null as unknown as Date,
+        endAt: null,
       })
     ).rejects.toThrow();
   });
@@ -335,6 +337,7 @@ describe('member deletion data integrity', () => {
       title: '保育園参観',
       assignee: 'user-B',
       startAt: new Date('2026-07-01T09:00:00Z'),
+      endAt: null,
     });
 
     // A が B を removeMember

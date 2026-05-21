@@ -14,6 +14,7 @@ function item(overrides: Partial<CalendarItem>): CalendarItem {
     title: overrides.title ?? '予定',
     assignee: overrides.assignee ?? 'both',
     startAt: overrides.startAt ?? null,
+    endAt: overrides.endAt ?? null,
     dueAt: overrides.dueAt ?? null,
     targetPeriod: overrides.targetPeriod ?? null,
     memo: overrides.memo ?? '',

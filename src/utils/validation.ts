@@ -56,6 +56,9 @@ export function isValidScheduledItem(draft: ScheduledItemDraft): boolean {
 
   if (draft.type === 'event') {
     if (!draft.startAt) return false;
+    const endAt = draft.endAt ?? null;
+    if (endAt !== null && !(endAt instanceof Date)) return false;
+    if (endAt !== null && endAt.getTime() < draft.startAt.getTime()) return false;
   }
   if (draft.type === 'task') {
     if (draft.dueAt !== null && !(draft.dueAt instanceof Date)) return false;

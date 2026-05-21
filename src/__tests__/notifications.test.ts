@@ -64,6 +64,7 @@ function item(overrides: Partial<CalendarItem>): CalendarItem {
     createdAt: new Date(2026, 4, 8, 10),
     updatedAt: new Date(2026, 4, 8, 10),
     ...overrides,
+    endAt: overrides.endAt ?? null,
     targetPeriod: overrides.targetPeriod ?? null,
   };
 }

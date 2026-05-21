@@ -8,6 +8,7 @@ const baseItem: CalendarItem = {
   title: '保育園面談',
   assignee: 'user-self',
   startAt: new Date('2026-05-13T09:00:00'),
+  endAt: null,
   dueAt: null,
   targetPeriod: null,
   memo: '',

@@ -90,12 +90,41 @@ function getTargetPeriodLabel(item: CalendarItem, now: Date): string | null {
 }
 
 function formatItemTime(item: CalendarItem): string | null {
-  const date = item.startAt ?? item.dueAt;
-  if (!date) return null;
+  if (item.type === 'event' && item.startAt) {
+    const startTime = formatClockTime(item.startAt);
+    if (!item.endAt) return startTime;
 
+    const endTime = formatClockTime(item.endAt);
+    if (isSameLocalDate(item.startAt, item.endAt)) {
+      return `${startTime}〜${endTime}`;
+    }
+
+    return `${formatShortDate(item.startAt)} ${startTime}〜${formatShortDate(item.endAt)} ${endTime}`;
+  }
+
+  if (item.type === 'task' && item.dueAt) {
+    return formatClockTime(item.dueAt);
+  }
+
+  return null;
+}
+
+function formatClockTime(date: Date): string {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${hours}:${minutes}`;
+}
+
+function formatShortDate(date: Date): string {
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+
+function isSameLocalDate(left: Date, right: Date): boolean {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
 }
 
 const styles = StyleSheet.create({
