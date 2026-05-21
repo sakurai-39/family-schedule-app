@@ -22,7 +22,7 @@ import {
   buildMonthGrid,
   CalendarDay,
   getCalendarDateTapAction,
-  getDisplayDate,
+  getDisplayDateKeys,
   getUndatedTasks,
   toLocalDateKey,
 } from '../utils/calendarDisplay';
@@ -115,14 +115,13 @@ export function CalendarScreen({
   const itemsByDateKey = useMemo(() => {
     const map = new Map<string, CalendarItem[]>();
     for (const item of items) {
-      const date = getDisplayDate(item);
-      if (!date) continue;
-      const key = toLocalDateKey(date);
-      const list = map.get(key);
-      if (list) {
-        list.push(item);
-      } else {
-        map.set(key, [item]);
+      for (const key of getDisplayDateKeys(item)) {
+        const list = map.get(key);
+        if (list) {
+          list.push(item);
+        } else {
+          map.set(key, [item]);
+        }
       }
     }
     return map;

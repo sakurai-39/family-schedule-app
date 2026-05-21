@@ -55,6 +55,7 @@ function validInboxPayload(createdBy: string, overrides: Record<string, unknown>
     title: 'パンを買う',
     assignee: null,
     startAt: null,
+    endAt: null,
     dueAt: null,
     targetPeriod: null,
     memo: '',
@@ -75,6 +76,7 @@ function validScheduledEventPayload(createdBy: string, overrides: Record<string,
     title: '保育園面談',
     assignee: 'both',
     startAt: new Date('2026-06-01T10:00:00.000Z'),
+    endAt: null,
     dueAt: null,
     targetPeriod: null,
     memo: '',
@@ -294,6 +296,49 @@ describe('calendar_items subcollection', () => {
         title: '保育園面談',
         assignee: 'both',
         startAt: new Date('2026-06-01T10:00:00.000Z'),
+        endAt: null,
+        dueAt: null,
+        targetPeriod: null,
+        memo: '',
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  it('allows a scheduled event with an endAt after startAt', async () => {
+    const aliceDb = testEnv.authenticatedContext('user-A').firestore();
+    const itemRef = doc(aliceDb, 'households/h-1/calendar_items/item-multi-day');
+    await assertSucceeds(setDoc(itemRef, validInboxPayload('user-A')));
+
+    await assertSucceeds(
+      updateDoc(itemRef, {
+        status: 'scheduled',
+        type: 'event',
+        title: 'multi-day event',
+        assignee: 'both',
+        startAt: new Date('2026-06-01T10:00:00.000Z'),
+        endAt: new Date('2026-06-03T18:00:00.000Z'),
+        dueAt: null,
+        targetPeriod: null,
+        memo: '',
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  it('rejects a scheduled event with an endAt before startAt', async () => {
+    const aliceDb = testEnv.authenticatedContext('user-A').firestore();
+    const itemRef = doc(aliceDb, 'households/h-1/calendar_items/item-bad-end');
+    await assertSucceeds(setDoc(itemRef, validInboxPayload('user-A')));
+
+    await assertFails(
+      updateDoc(itemRef, {
+        status: 'scheduled',
+        type: 'event',
+        title: 'bad event',
+        assignee: 'both',
+        startAt: new Date('2026-06-03T18:00:00.000Z'),
+        endAt: new Date('2026-06-01T10:00:00.000Z'),
         dueAt: null,
         targetPeriod: null,
         memo: '',
@@ -314,6 +359,7 @@ describe('calendar_items subcollection', () => {
         title: '買い物',
         assignee: 'whoever',
         startAt: null,
+        endAt: null,
         dueAt: null,
         targetPeriod: 'month',
         memo: '',
@@ -334,7 +380,29 @@ describe('calendar_items subcollection', () => {
         title: '支払い',
         assignee: 'user-A',
         startAt: null,
+        endAt: null,
         dueAt: new Date('2026-06-01T10:00:00.000Z'),
+        targetPeriod: 'week',
+        memo: '',
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  it('rejects a task with an event endAt field', async () => {
+    const aliceDb = testEnv.authenticatedContext('user-A').firestore();
+    const itemRef = doc(aliceDb, 'households/h-1/calendar_items/item-task-end-at');
+    await assertSucceeds(setDoc(itemRef, validInboxPayload('user-A')));
+
+    await assertFails(
+      updateDoc(itemRef, {
+        status: 'scheduled',
+        type: 'task',
+        title: 'task',
+        assignee: 'user-A',
+        startAt: null,
+        endAt: new Date('2026-06-01T10:00:00.000Z'),
+        dueAt: null,
         targetPeriod: 'week',
         memo: '',
         updatedAt: serverTimestamp(),
@@ -354,6 +422,7 @@ describe('calendar_items subcollection', () => {
         title: '保育園面談',
         assignee: 'both',
         startAt: null,
+        endAt: null,
         dueAt: null,
         targetPeriod: null,
         memo: '',

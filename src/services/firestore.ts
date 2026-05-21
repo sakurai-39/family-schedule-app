@@ -56,6 +56,7 @@ function calendarItemFromData(itemId: string, data: CalendarItemData): CalendarI
     title: String(data.title ?? ''),
     assignee: (data.assignee as CalendarItem['assignee']) ?? null,
     startAt: toNullableDate(data.startAt),
+    endAt: toNullableDate(data.endAt),
     dueAt: toNullableDate(data.dueAt),
     targetPeriod: toTaskTargetPeriod(data.targetPeriod),
     memo: String(data.memo ?? ''),
@@ -97,10 +98,12 @@ function buildScheduledItemUpdatePayload(draft: ScheduledItemDraft): Record<stri
 
   if (draft.type === 'event') {
     updates.startAt = draft.startAt;
+    updates.endAt = draft.endAt ?? null;
     updates.dueAt = null;
     updates.targetPeriod = null;
   } else {
     updates.startAt = null;
+    updates.endAt = null;
     updates.dueAt = draft.dueAt;
     updates.targetPeriod = draft.dueAt === null ? draft.targetPeriod : null;
   }
@@ -307,6 +310,7 @@ export async function createInboxItem(
     title: sanitizedTitle,
     assignee: null,
     startAt: null,
+    endAt: null,
     dueAt: null,
     targetPeriod: null,
     memo: '',
@@ -374,7 +378,7 @@ export async function updateCalendarItem(
   updates: Partial<
     Pick<
       CalendarItem,
-      'title' | 'memo' | 'isCompleted' | 'assignee' | 'startAt' | 'dueAt' | 'targetPeriod'
+      'title' | 'memo' | 'isCompleted' | 'assignee' | 'startAt' | 'endAt' | 'dueAt' | 'targetPeriod'
     >
   >
 ): Promise<void> {
@@ -403,6 +407,10 @@ export async function updateCalendarItem(
 
   if (updates.startAt !== undefined) {
     payload.startAt = updates.startAt;
+  }
+
+  if (updates.endAt !== undefined) {
+    payload.endAt = updates.endAt;
   }
 
   if (updates.dueAt !== undefined) {

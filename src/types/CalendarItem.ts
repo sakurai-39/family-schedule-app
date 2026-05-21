@@ -10,6 +10,7 @@ export interface CalendarItem {
   title: string;
   assignee: AssigneeValue | null;
   startAt: Date | null;
+  endAt: Date | null;
   dueAt: Date | null;
   targetPeriod: TaskTargetPeriod | null;
   memo: string;
@@ -35,6 +36,7 @@ export type ScheduledEventDraft = {
   title: string;
   assignee: AssigneeValue;
   startAt: Date;
+  endAt: Date | null;
   memo?: string;
 };
 

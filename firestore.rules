@@ -85,6 +85,7 @@ service cloud.firestore {
             'title',
             'assignee',
             'startAt',
+            'endAt',
             'dueAt',
             'targetPeriod',
             'memo',
@@ -145,12 +146,27 @@ service cloud.firestore {
                  || value == 'year';
         }
 
+        function hasEndAt(data) {
+          return data.keys().hasAny(['endAt']);
+        }
+
+        function hasNoEndAt(data) {
+          return !hasEndAt(data) || data.endAt == null;
+        }
+
+        function hasValidEventEndAt(data) {
+          return !hasEndAt(data)
+                 || data.endAt == null
+                 || (data.endAt is timestamp && data.endAt >= data.startAt);
+        }
+
         function isValidInboxData(data) {
           return data.status == 'inbox'
                  && data.type == null
                  && isValidTitle(data.title)
                  && data.assignee == null
                  && data.startAt == null
+                 && hasNoEndAt(data)
                  && data.dueAt == null
                  && data.targetPeriod == null
                  && isValidMemo(data.memo)
@@ -168,6 +184,7 @@ service cloud.firestore {
                  && isValidTitle(data.title)
                  && isValidAssignee(data.assignee)
                  && data.startAt is timestamp
+                 && hasValidEventEndAt(data)
                  && data.dueAt == null
                  && data.targetPeriod == null
                  && isValidMemo(data.memo)
@@ -185,6 +202,7 @@ service cloud.firestore {
                  && isValidTitle(data.title)
                  && isValidAssignee(data.assignee)
                  && data.startAt == null
+                 && hasNoEndAt(data)
                  && (data.dueAt == null || data.dueAt is timestamp)
                  && ((data.dueAt == null && isValidTaskTargetPeriod(data.targetPeriod))
                      || (data.dueAt is timestamp && data.targetPeriod == null))

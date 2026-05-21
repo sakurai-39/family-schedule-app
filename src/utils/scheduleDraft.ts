@@ -10,6 +10,8 @@ export type ScheduleDraftForm = {
   assignee: AssigneeValue | null;
   dateText: string;
   timeText: string;
+  endDateText?: string | null;
+  endTimeText?: string | null;
   // For 'task' kind: when false, the task is saved without a due date.
   // Always treated as true for 'event' kind (events require a date).
   hasDueDate: boolean;
@@ -106,6 +108,22 @@ export function buildScheduledItemDraft(form: ScheduleDraftForm): ScheduleDraftR
   }
 
   if (form.kind === 'event') {
+    const hasEndDateInput =
+      (form.endDateText !== undefined && form.endDateText !== null && form.endDateText !== '') ||
+      (form.endTimeText !== undefined && form.endTimeText !== null && form.endTimeText !== '');
+    let endAt: Date | null = null;
+
+    if (hasEndDateInput) {
+      endAt = parseLocalDateTime(form.endDateText ?? '', form.endTimeText ?? '');
+      if (!endAt) {
+        return { ok: false, reason: '終了日時を正しく入力してください' };
+      }
+
+      if (endAt.getTime() < scheduledAt.getTime()) {
+        return { ok: false, reason: '終了日時は開始日時より後にしてください' };
+      }
+    }
+
     return {
       ok: true,
       draft: {
@@ -114,6 +132,7 @@ export function buildScheduledItemDraft(form: ScheduleDraftForm): ScheduleDraftR
         memo,
         assignee: form.assignee,
         startAt: scheduledAt,
+        endAt,
       },
     };
   }

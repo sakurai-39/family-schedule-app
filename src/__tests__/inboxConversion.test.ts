@@ -49,6 +49,7 @@ describe('inbox conversion draft quality checks', () => {
         memo: '持ち物を確認',
         assignee: 'both',
         startAt: new Date(2026, 4, 10, 9, 30),
+        endAt: null,
       },
     });
   });
@@ -105,6 +106,7 @@ describe('promoteInboxToScheduled quality checks', () => {
       memo: '持ち物を確認',
       assignee: 'both',
       startAt,
+      endAt: null,
     });
 
     expect(mockedDoc).toHaveBeenCalledWith(db, 'households/household-1/calendar_items', 'item-1');
@@ -118,6 +120,7 @@ describe('promoteInboxToScheduled quality checks', () => {
         assignee: 'both',
         memo: '持ち物を確認',
         startAt,
+        endAt: null,
         dueAt: null,
         targetPeriod: null,
         updatedAt: { type: 'serverTimestamp' },
@@ -145,6 +148,7 @@ describe('promoteInboxToScheduled quality checks', () => {
       assignee: 'whoever',
       memo: '',
       startAt: null,
+      endAt: null,
       dueAt: null,
       targetPeriod: null,
       updatedAt: { type: 'serverTimestamp' },

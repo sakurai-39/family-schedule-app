@@ -9,6 +9,7 @@ function item(overrides: Partial<CalendarItem>): CalendarItem {
     title: overrides.title ?? '買い物',
     assignee: overrides.assignee ?? 'both',
     startAt: overrides.startAt ?? new Date(2026, 4, 1, 9, 0),
+    endAt: overrides.endAt ?? null,
     dueAt: overrides.dueAt ?? null,
     targetPeriod: overrides.targetPeriod ?? null,
     memo: overrides.memo ?? '',
