@@ -16,6 +16,8 @@ import { CalendarItem, TITLE_MAX_LENGTH } from '../types/CalendarItem';
 import { InboxItem } from '../components/InboxItem';
 import { useInboxItems } from '../hooks/useInboxItems';
 import { createInboxItem } from '../services/firestore';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 
 type InboxScreenProps = {
   db: Firestore;
@@ -71,9 +73,9 @@ export function InboxScreen({ db, mode, user, onBack, onOpenItem }: InboxScreenP
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <View>
-              <Text style={styles.eyebrow}>あとで整理する場所</Text>
-              <Text style={styles.title}>とりあえずメモ</Text>
+            <View style={styles.headerTextArea}>
+              <Text style={styles.eyebrow}>思いついたことを、あとで予定やタスクへ</Text>
+              <Text style={styles.title}>メモ</Text>
             </View>
             <Pressable accessibilityRole="button" onPress={onBack} style={styles.headerButton}>
               <Text style={styles.headerButtonText}>戻る</Text>
@@ -82,29 +84,43 @@ export function InboxScreen({ db, mode, user, onBack, onOpenItem }: InboxScreenP
 
           {mode === 'compose' ? (
             <View style={styles.inputArea}>
-              <Text style={styles.label}>メモ</Text>
+              <View>
+                <Text style={styles.cardTitle}>サッと追加</Text>
+                <Text style={styles.cardDescription}>
+                  予定かタスクか迷うものは、まずメモに置いておけます。
+                </Text>
+              </View>
               <TextInput
                 maxLength={TITLE_MAX_LENGTH}
                 multiline
                 onChangeText={handleChangeTitle}
                 placeholder="例: 週末に保育園へ提出する書類"
-                placeholderTextColor="#8f9791"
+                placeholderTextColor={colors.textSubtle}
                 style={styles.input}
                 value={title}
               />
-              <Text style={styles.counter}>
-                {trimmedTitle.length}/{TITLE_MAX_LENGTH}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                disabled={!canSave}
-                onPress={handleCreate}
-                style={[styles.primaryButton, !canSave && styles.disabledButton]}
-              >
-                <Text style={styles.primaryButtonText}>{isSaving ? '保存中' : 'メモを追加'}</Text>
-              </Pressable>
+              <View style={styles.inputFooter}>
+                <Text style={styles.counter}>
+                  {trimmedTitle.length}/{TITLE_MAX_LENGTH}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!canSave}
+                  onPress={handleCreate}
+                  style={[styles.primaryButton, !canSave && styles.disabledButton]}
+                >
+                  <Text style={styles.primaryButtonText}>{isSaving ? '保存中' : 'メモを追加'}</Text>
+                </Pressable>
+              </View>
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.helperCard}>
+              <Text style={styles.cardTitle}>とりあえず置いておく場所</Text>
+              <Text style={styles.cardDescription}>
+                予定・タスクにする前のメモを一覧で確認できます。整理したいメモをタップしてください。
+              </Text>
+            </View>
+          )}
 
           {actionError ? <Text style={styles.errorText}>{actionError}</Text> : null}
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
@@ -116,7 +132,7 @@ export function InboxScreen({ db, mode, user, onBack, onOpenItem }: InboxScreenP
 
           {isLoading ? (
             <View style={styles.loadingArea}>
-              <ActivityIndicator color="#205f4b" />
+              <ActivityIndicator color={colors.primary} />
               <Text style={styles.mutedText}>メモを読み込んでいます</Text>
             </View>
           ) : null}
@@ -125,7 +141,7 @@ export function InboxScreen({ db, mode, user, onBack, onOpenItem }: InboxScreenP
             <View style={styles.emptyArea}>
               <Text style={styles.emptyTitle}>まだメモはありません</Text>
               <Text style={styles.emptyText}>
-                思いついた予定やタスクを短く入れて、あとで整理できます。
+                思いついた予定やタスクを短く残しておくと、あとから落ち着いて整理できます。
               </Text>
             </View>
           ) : null}
@@ -143,96 +159,122 @@ export function InboxScreen({ db, mode, user, onBack, onOpenItem }: InboxScreenP
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     flex: 1,
   },
   flexFill: {
     flex: 1,
   },
   content: {
-    gap: 18,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
+    gap: spacing.xl,
+    paddingBottom: spacing.xxl + spacing.md,
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.xl,
   },
   header: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.lg,
     justifyContent: 'space-between',
   },
+  headerTextArea: {
+    flex: 1,
+  },
   eyebrow: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
+    lineHeight: 19,
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '800',
     letterSpacing: 0,
-    marginTop: 4,
+    marginTop: spacing.sm,
   },
   headerButton: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 7,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    minHeight: 38,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    minHeight: 38,
+    paddingHorizontal: spacing.lg,
   },
   headerButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
   },
-  inputArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+  helperCard: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: 10,
-    padding: 16,
+    gap: spacing.sm,
+    padding: spacing.xl,
   },
-  label: {
-    color: '#202124',
-    fontSize: 14,
+  inputArea: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    gap: spacing.lg,
+    padding: spacing.xl,
+    ...shadows.soft,
+  },
+  cardTitle: {
+    color: colors.text,
+    fontSize: 17,
     fontWeight: '800',
+    lineHeight: 24,
+  },
+  cardDescription: {
+    color: colors.textMuted,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: spacing.xs,
   },
   input: {
-    backgroundColor: '#fbfcfb',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
     lineHeight: 23,
-    minHeight: 96,
-    padding: 12,
+    minHeight: 92,
+    padding: spacing.lg,
     textAlignVertical: 'top',
   },
+  inputFooter: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.lg,
+    justifyContent: 'space-between',
+  },
   counter: {
-    alignSelf: 'flex-end',
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: '#205f4b',
-    borderRadius: 8,
-    minHeight: 48,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    minHeight: 44,
+    minWidth: 132,
+    paddingHorizontal: spacing.xl,
   },
   disabledButton: {
-    backgroundColor: '#a7beb4',
+    backgroundColor: colors.textSubtle,
   },
   primaryButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
+    color: colors.surface,
+    fontSize: 15,
     fontWeight: '800',
   },
   sectionHeader: {
@@ -241,54 +283,54 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 18,
     fontWeight: '800',
   },
   countText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
   },
   loadingArea: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
-    padding: 16,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   mutedText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   emptyArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: 8,
-    padding: 18,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   emptyTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
     fontWeight: '800',
   },
   emptyText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   itemList: {
-    gap: 10,
+    gap: spacing.md,
   },
 });
