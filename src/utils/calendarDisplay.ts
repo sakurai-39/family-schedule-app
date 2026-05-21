@@ -2,6 +2,8 @@ import { CalendarItem } from '../types/CalendarItem';
 
 const MAX_EVENT_SPAN_DAYS = 366;
 
+export type TaskListFilter = 'all' | 'dated' | 'undated';
+
 export type CalendarDay = {
   date: Date;
   dateKey: string;
@@ -93,6 +95,36 @@ export function getUndatedTasks(items: CalendarItem[]): CalendarItem[] {
   return sortScheduledItems(items).filter(
     (item) => item.status === 'scheduled' && item.type === 'task' && item.dueAt === null
   );
+}
+
+export function getScheduledTasks(items: CalendarItem[]): CalendarItem[] {
+  return sortScheduledItems(items).filter(
+    (item) => item.status === 'scheduled' && item.type === 'task'
+  );
+}
+
+export function getTasksForFilter(items: CalendarItem[], filter: TaskListFilter): CalendarItem[] {
+  const tasks = getScheduledTasks(items);
+
+  if (filter === 'dated') {
+    return tasks.filter((item) => item.dueAt !== null);
+  }
+
+  if (filter === 'undated') {
+    return tasks.filter((item) => item.dueAt === null);
+  }
+
+  return tasks;
+}
+
+export function getTaskFilterCounts(items: CalendarItem[]): Record<TaskListFilter, number> {
+  const tasks = getScheduledTasks(items);
+
+  return {
+    all: tasks.length,
+    dated: tasks.filter((item) => item.dueAt !== null).length,
+    undated: tasks.filter((item) => item.dueAt === null).length,
+  };
 }
 
 export function splitCompletedItems(items: CalendarItem[]): {

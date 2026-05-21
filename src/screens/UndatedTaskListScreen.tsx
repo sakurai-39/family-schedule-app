@@ -6,8 +6,15 @@ import { User } from '../types/User';
 import { CalendarItemCard } from '../components/CalendarItemCard';
 import { AssigneeBadgeTone } from '../components/AssigneeBadge';
 import { useCalendarItems } from '../hooks/useCalendarItems';
-import { getUndatedTasks, splitCompletedItems } from '../utils/calendarDisplay';
+import {
+  getTaskFilterCounts,
+  getTasksForFilter,
+  splitCompletedItems,
+  TaskListFilter,
+} from '../utils/calendarDisplay';
 import { updateCalendarItem } from '../services/firestore';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 
 type UndatedTaskListScreenProps = {
   db: Firestore;
@@ -24,12 +31,18 @@ export function UndatedTaskListScreen({
 }: UndatedTaskListScreenProps) {
   const householdId = user.householdId;
   const { items, isLoading, errorMessage } = useCalendarItems(db, householdId);
+  const [activeFilter, setActiveFilter] = useState<TaskListFilter>('all');
   const [showCompleted, setShowCompleted] = useState(false);
   const [updatingItemId, setUpdatingItemId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const undatedTasks = useMemo(() => getUndatedTasks(items), [items]);
-  const { open, completed } = useMemo(() => splitCompletedItems(undatedTasks), [undatedTasks]);
+  const taskCounts = useMemo(() => getTaskFilterCounts(items), [items]);
+  const filteredTasks = useMemo(
+    () => getTasksForFilter(items, activeFilter),
+    [activeFilter, items]
+  );
+  const { open, completed } = useMemo(() => splitCompletedItems(filteredTasks), [filteredTasks]);
+  const activeEmptyText = getEmptyText(activeFilter);
 
   const handleToggleCompleted = async (item: CalendarItem) => {
     if (!householdId) return;
@@ -52,12 +65,36 @@ export function UndatedTaskListScreen({
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>日付をまだ決めていないタスク</Text>
-            <Text style={styles.title}>いつかやるタスク</Text>
+            <Text style={styles.eyebrow}>家族の予定からタスクだけを確認</Text>
+            <Text style={styles.title}>タスク</Text>
           </View>
           <Pressable accessibilityRole="button" onPress={onBack} style={styles.headerButton}>
             <Text style={styles.headerButtonText}>戻る</Text>
           </Pressable>
+        </View>
+
+        <View style={styles.filterTabs}>
+          {TASK_FILTER_TABS.map((tab) => {
+            const isActive = activeFilter === tab.value;
+            return (
+              <Pressable
+                accessibilityRole="button"
+                key={tab.value}
+                onPress={() => {
+                  setActiveFilter(tab.value);
+                  setShowCompleted(false);
+                }}
+                style={[styles.filterTab, isActive && styles.filterTabActive]}
+              >
+                <Text style={[styles.filterTabLabel, isActive && styles.filterTabLabelActive]}>
+                  {tab.label}
+                </Text>
+                <Text style={[styles.filterTabCount, isActive && styles.filterTabCountActive]}>
+                  {taskCounts[tab.value]}件
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -77,10 +114,8 @@ export function UndatedTaskListScreen({
 
         {!isLoading && open.length === 0 ? (
           <View style={styles.emptyArea}>
-            <Text style={styles.emptyTitle}>未完了のいつかやるタスクはありません</Text>
-            <Text style={styles.emptyText}>
-              日付がまだ決まっていないタスクは、ここでまとめて確認できます。
-            </Text>
+            <Text style={styles.emptyTitle}>{activeEmptyText.title}</Text>
+            <Text style={styles.emptyText}>{activeEmptyText.body}</Text>
           </View>
         ) : null}
 
@@ -137,6 +172,33 @@ export function UndatedTaskListScreen({
   );
 }
 
+const TASK_FILTER_TABS: { value: TaskListFilter; label: string }[] = [
+  { value: 'all', label: 'すべて' },
+  { value: 'dated', label: '期限あり' },
+  { value: 'undated', label: 'いつか' },
+];
+
+function getEmptyText(filter: TaskListFilter): { title: string; body: string } {
+  if (filter === 'dated') {
+    return {
+      title: '未完了の期限ありタスクはありません',
+      body: '日付が決まっているタスクは、カレンダーにも表示されます。',
+    };
+  }
+
+  if (filter === 'undated') {
+    return {
+      title: '未完了のいつかやるタスクはありません',
+      body: '日付がまだ決まっていないタスクは、ここでまとめて確認できます。',
+    };
+  }
+
+  return {
+    title: '未完了のタスクはありません',
+    body: '期限ありも、いつかやるタスクも、ここでまとめて確認できます。',
+  };
+}
+
 function getAssigneePresentation(
   assignee: AssigneeValue | null,
   user: User
@@ -162,14 +224,14 @@ function getAssigneePresentation(
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: 18,
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    gap: spacing.xl,
+    paddingBottom: spacing.xxl + spacing.md,
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.xl,
   },
   header: {
     alignItems: 'flex-start',
@@ -178,30 +240,71 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   eyebrow: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '800',
     letterSpacing: 0,
     marginTop: 4,
   },
   headerButton: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 7,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 38,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.lg,
   },
   headerButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
+  },
+  filterTabs: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    ...shadows.soft,
+  },
+  filterTab: {
+    alignItems: 'center',
+    borderRadius: radius.lg,
+    flex: 1,
+    gap: spacing.xs,
+    justifyContent: 'center',
+    minHeight: 58,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.md,
+  },
+  filterTabActive: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+    borderWidth: 1,
+  },
+  filterTabLabel: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  filterTabLabelActive: {
+    color: colors.primary,
+  },
+  filterTabCount: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  filterTabCountActive: {
+    color: colors.primary,
   },
   sectionHeader: {
     alignItems: 'center',
@@ -209,68 +312,68 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 18,
     fontWeight: '800',
   },
   countText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
   },
   loadingArea: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
-    padding: 16,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   mutedText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
   emptyArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: 8,
-    padding: 18,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   emptyTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 16,
     fontWeight: '800',
   },
   emptyText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   itemList: {
-    gap: 10,
+    gap: spacing.md,
   },
   completedArea: {
-    gap: 10,
+    gap: spacing.md,
   },
   completedToggle: {
-    backgroundColor: '#edf0ed',
-    borderRadius: 8,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.lg,
     justifyContent: 'center',
     minHeight: 40,
-    paddingHorizontal: 14,
+    paddingHorizontal: spacing.lg,
   },
   completedToggleText: {
-    color: '#4d5751',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
   },

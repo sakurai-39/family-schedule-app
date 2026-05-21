@@ -4,6 +4,9 @@ import {
   getDisplayDate,
   getDisplayDateKeys,
   getItemsForDate,
+  getScheduledTasks,
+  getTaskFilterCounts,
+  getTasksForFilter,
   getUndatedTasks,
   splitCompletedItems,
   sortScheduledItems,
@@ -97,6 +100,45 @@ describe('calendarDisplay', () => {
     const inbox = item({ itemId: 'inbox', status: 'inbox', type: null });
 
     expect(getUndatedTasks([dated, event, inbox, undated])).toEqual([undated]);
+  });
+
+  it('groups scheduled tasks for task list filters', () => {
+    const undated = item({ itemId: 'undated', type: 'task', dueAt: null });
+    const datedLater = item({
+      itemId: 'dated-later',
+      type: 'task',
+      dueAt: new Date(2026, 4, 10, 18, 0),
+    });
+    const datedEarlier = item({
+      itemId: 'dated-earlier',
+      type: 'task',
+      dueAt: new Date(2026, 4, 8, 18, 0),
+    });
+    const event = item({ itemId: 'event', type: 'event', startAt: new Date(2026, 4, 9) });
+    const inboxTask = item({ itemId: 'inbox-task', status: 'inbox', type: 'task' });
+
+    const source = [undated, datedLater, event, inboxTask, datedEarlier];
+
+    expect(getScheduledTasks(source).map((current) => current.itemId)).toEqual([
+      'dated-earlier',
+      'dated-later',
+      'undated',
+    ]);
+    expect(getTasksForFilter(source, 'all').map((current) => current.itemId)).toEqual([
+      'dated-earlier',
+      'dated-later',
+      'undated',
+    ]);
+    expect(getTasksForFilter(source, 'dated').map((current) => current.itemId)).toEqual([
+      'dated-earlier',
+      'dated-later',
+    ]);
+    expect(getTasksForFilter(source, 'undated')).toEqual([undated]);
+    expect(getTaskFilterCounts(source)).toEqual({
+      all: 3,
+      dated: 2,
+      undated: 1,
+    });
   });
 
   it('splits open and completed items without changing their relative order', () => {
