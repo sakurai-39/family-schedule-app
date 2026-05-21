@@ -84,6 +84,7 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
   const initialAssignee: AssigneeValue | null =
     mode === 'edit' ? (props.item.assignee ?? user.userId) : user.userId;
   const initialTargetPeriod = mode === 'edit' ? getInitialTargetPeriod(props.item) : null;
+  const initialDetailsOpen = mode === 'edit' && (initialMemo.trim().length > 0 || initialHasEndAt);
 
   const [kind, setKind] = useState<ScheduleDraftKind>(initialKind);
   const [hasDueDate, setHasDueDate] = useState(initialHasDueDate);
@@ -96,6 +97,7 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
   const [hasEndAt, setHasEndAt] = useState(initialHasEndAt);
   const [endDateText, setEndDateText] = useState(formatDateInput(initialEndDate));
   const [endTimeText, setEndTimeText] = useState(formatTimeInput(initialEndDate));
+  const [isDetailsOpen, setIsDetailsOpen] = useState(initialDetailsOpen);
   const [partnerId, setPartnerId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -208,37 +210,54 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
           </View>
 
           <View style={styles.formArea}>
-            <View style={styles.field}>
-              <Text style={styles.label}>種類</Text>
-              <ItemTypeSelector onChange={setKind} value={kind} />
+            <View style={styles.formIntro}>
+              <Text style={styles.formIntroTitle}>
+                {mode === 'create' ? 'まず必要なことだけ入力' : '基本情報'}
+              </Text>
+              <Text style={styles.formIntroText}>
+                {mode === 'create'
+                  ? 'タイトル・担当・日時だけで保存できます。メモや終了日時は必要なときだけ追加します。'
+                  : 'よく使う項目を先に表示し、メモや終了日時は詳細設定にまとめています。'}
+              </Text>
             </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>タイトル</Text>
-              <TextInput
-                maxLength={TITLE_MAX_LENGTH}
-                onChangeText={setTitle}
-                placeholder="例: 保育園面談"
-                placeholderTextColor={colors.textSubtle}
-                style={styles.input}
-                value={title}
-              />
+            <View style={styles.section}>
+              <View style={styles.field}>
+                <Text style={styles.label}>種類</Text>
+                <ItemTypeSelector onChange={setKind} value={kind} />
+              </View>
             </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>担当</Text>
-              <AssigneeSelector
-                onChange={setAssignee}
-                partnerId={partnerId}
-                partnerLabel="相手"
-                selfId={user.userId}
-                selfLabel={user.displayName || '自分'}
-                value={assignee}
-              />
+            <View style={styles.section}>
+              <View style={styles.field}>
+                <Text style={styles.label}>タイトル</Text>
+                <TextInput
+                  maxLength={TITLE_MAX_LENGTH}
+                  onChangeText={setTitle}
+                  placeholder={kind === 'event' ? '例: 保育園面談' : '例: 書類を提出'}
+                  placeholderTextColor={colors.textSubtle}
+                  style={styles.input}
+                  value={title}
+                />
+              </View>
             </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>{kind === 'event' ? '予定日時' : '期限'}</Text>
+            <View style={styles.section}>
+              <View style={styles.field}>
+                <Text style={styles.label}>{kind === 'event' ? '誰の予定？' : '誰のタスク？'}</Text>
+                <AssigneeSelector
+                  onChange={setAssignee}
+                  partnerId={partnerId}
+                  partnerLabel="相手"
+                  selfId={user.userId}
+                  selfLabel={user.displayName || '自分'}
+                  value={assignee}
+                />
+              </View>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.label}>{kind === 'event' ? 'いつ？' : 'いつまで？'}</Text>
               {kind === 'task' ? (
                 <Pressable
                   accessibilityRole="checkbox"
@@ -260,33 +279,6 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
                     onChangeTime={setTimeText}
                     timeText={timeText}
                   />
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: hasEndAt }}
-                    onPress={() =>
-                      setHasEndAt((current) => {
-                        if (!current) {
-                          setEndDateText(dateText);
-                          setEndTimeText(timeText);
-                        }
-                        return !current;
-                      })
-                    }
-                    style={styles.toggleRow}
-                  >
-                    <View style={[styles.checkbox, hasEndAt && styles.checkboxChecked]}>
-                      {hasEndAt ? <Text style={styles.checkboxMark}>✓</Text> : null}
-                    </View>
-                    <Text style={styles.toggleLabel}>終了日時を設定する</Text>
-                  </Pressable>
-                  {hasEndAt ? (
-                    <DateTimeInput
-                      dateText={endDateText}
-                      onChangeDate={setEndDateText}
-                      onChangeTime={setEndTimeText}
-                      timeText={endTimeText}
-                    />
-                  ) : null}
                 </>
               ) : hasDueDate ? (
                 <DateTimeInput
@@ -306,18 +298,71 @@ export function CalendarItemEditScreen(props: CalendarItemEditScreenProps) {
               )}
             </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>メモ</Text>
-              <TextInput
-                maxLength={MEMO_MAX_LENGTH}
-                multiline
-                onChangeText={setMemo}
-                placeholder="必要なら詳細を追加"
-                placeholderTextColor={colors.textSubtle}
-                style={[styles.input, styles.memoInput]}
-                textAlignVertical="top"
-                value={memo}
-              />
+            <View style={styles.detailsSection}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isDetailsOpen }}
+                onPress={() => setIsDetailsOpen((current) => !current)}
+                style={styles.detailsHeader}
+              >
+                <View style={styles.detailsHeaderText}>
+                  <Text style={styles.label}>詳細設定（任意）</Text>
+                  <Text style={styles.detailsHint}>
+                    {kind === 'event' ? '終了日時やメモを追加できます' : 'メモを追加できます'}
+                  </Text>
+                </View>
+                <Text style={styles.detailsToggleText}>{isDetailsOpen ? '閉じる' : '開く'}</Text>
+              </Pressable>
+
+              {isDetailsOpen ? (
+                <View style={styles.detailsBody}>
+                  {kind === 'event' ? (
+                    <View style={styles.field}>
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: hasEndAt }}
+                        onPress={() =>
+                          setHasEndAt((current) => {
+                            if (!current) {
+                              setEndDateText(dateText);
+                              setEndTimeText(timeText);
+                            }
+                            return !current;
+                          })
+                        }
+                        style={styles.toggleRow}
+                      >
+                        <View style={[styles.checkbox, hasEndAt && styles.checkboxChecked]}>
+                          {hasEndAt ? <Text style={styles.checkboxMark}>✓</Text> : null}
+                        </View>
+                        <Text style={styles.toggleLabel}>終了日時を設定する</Text>
+                      </Pressable>
+                      {hasEndAt ? (
+                        <DateTimeInput
+                          dateText={endDateText}
+                          onChangeDate={setEndDateText}
+                          onChangeTime={setEndTimeText}
+                          timeText={endTimeText}
+                        />
+                      ) : null}
+                    </View>
+                  ) : null}
+
+                  <View style={styles.field}>
+                    <Text style={styles.label}>メモ</Text>
+                    <TextInput
+                      maxLength={MEMO_MAX_LENGTH}
+                      multiline
+                      onChangeText={setMemo}
+                      placeholder="必要なら詳細を追加"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[styles.input, styles.memoInput]}
+                      textAlignVertical="top"
+                      value={memo}
+                    />
+                  </View>
+                </View>
+              ) : null}
             </View>
 
             {actionError ? <Text style={styles.errorText}>{actionError}</Text> : null}
@@ -369,7 +414,7 @@ function getEyebrowText(props: CalendarItemEditScreenProps): string {
 }
 
 function getTitleText(props: CalendarItemEditScreenProps): string {
-  if (props.mode === 'create') return '追加する';
+  if (props.mode === 'create') return '詳しく追加';
   return props.item.status === 'inbox' ? '整理する' : '編集する';
 }
 
@@ -478,9 +523,28 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     borderRadius: radius.xl,
     borderWidth: 1,
-    gap: spacing.xl,
+    gap: spacing.xxl,
     padding: spacing.xl,
     ...shadows.soft,
+  },
+  formIntro: {
+    gap: spacing.sm,
+  },
+  formIntroTitle: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  formIntroText: {
+    color: colors.textMuted,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  section: {
+    borderTopColor: colors.borderSoft,
+    borderTopWidth: 1,
+    gap: spacing.md,
+    paddingTop: spacing.xl,
   },
   field: {
     gap: spacing.md,
@@ -574,6 +638,35 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
+  },
+  detailsSection: {
+    borderTopColor: colors.borderSoft,
+    borderTopWidth: 1,
+    gap: spacing.lg,
+    paddingTop: spacing.xl,
+  },
+  detailsHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.lg,
+    justifyContent: 'space-between',
+  },
+  detailsHeaderText: {
+    flex: 1,
+    gap: spacing.sm,
+  },
+  detailsHint: {
+    color: colors.textMuted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  detailsToggleText: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  detailsBody: {
+    gap: spacing.xl,
   },
   errorText: {
     color: colors.danger,
