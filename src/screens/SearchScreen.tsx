@@ -9,13 +9,15 @@ import {
   View,
 } from 'react-native';
 import { Firestore } from 'firebase/firestore';
-import { AssigneeValue, CalendarItem } from '../types/CalendarItem';
+import { AssigneeValue, CalendarItem, ItemType } from '../types/CalendarItem';
 import { User } from '../types/User';
 import { AssigneeBadgeTone } from '../components/AssigneeBadge';
 import { CalendarItemCard } from '../components/CalendarItemCard';
 import { useCalendarItems } from '../hooks/useCalendarItems';
 import { updateCalendarItem } from '../services/firestore';
 import { searchCalendarItems } from '../utils/calendarSearch';
+import { colors } from '../theme/colors';
+import { radius, shadows, spacing } from '../theme/spacing';
 
 type SearchScreenProps = {
   db: Firestore;
@@ -24,14 +26,27 @@ type SearchScreenProps = {
   onOpenItem: (item: CalendarItem) => void;
 };
 
+type SearchFilter = 'all' | ItemType;
+
+const FILTER_OPTIONS: { label: string; value: SearchFilter }[] = [
+  { label: 'すべて', value: 'all' },
+  { label: '予定', value: 'event' },
+  { label: 'タスク', value: 'task' },
+];
+
 export function SearchScreen({ db, user, onBack, onOpenItem }: SearchScreenProps) {
   const householdId = user.householdId;
   const { items, isLoading, errorMessage } = useCalendarItems(db, householdId);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<SearchFilter>('all');
   const [updatingItemId, setUpdatingItemId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const results = useMemo(() => searchCalendarItems(items, query), [items, query]);
+  const searchResults = useMemo(() => searchCalendarItems(items, query), [items, query]);
+  const results = useMemo(() => {
+    if (filter === 'all') return searchResults;
+    return searchResults.filter((item) => item.type === filter);
+  }, [filter, searchResults]);
 
   const handleToggleCompleted = async (item: CalendarItem) => {
     if (!householdId) return;
@@ -53,10 +68,10 @@ export function SearchScreen({ db, user, onBack, onOpenItem }: SearchScreenProps
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View>
-            <Text style={styles.eyebrow}>予定・タスクを探す</Text>
+          <View style={styles.headerTextArea}>
+            <Text style={styles.eyebrow}>予定・タスクをすばやく見つける</Text>
             <Text style={styles.title}>検索</Text>
           </View>
           <Pressable accessibilityRole="button" onPress={onBack} style={styles.headerButton}>
@@ -64,19 +79,40 @@ export function SearchScreen({ db, user, onBack, onOpenItem }: SearchScreenProps
           </Pressable>
         </View>
 
-        <TextInput
-          autoCapitalize="none"
-          autoCorrect={false}
-          onChangeText={setQuery}
-          placeholder="例: 病院、ピアノ、ゴミ"
-          placeholderTextColor="#8b938e"
-          style={styles.searchInput}
-          value={query}
-        />
+        <View style={styles.searchCard}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            onChangeText={setQuery}
+            placeholder="例: ピアノ、保育園、支払い"
+            placeholderTextColor={colors.textSubtle}
+            style={styles.searchInput}
+            value={query}
+          />
+          <View style={styles.filterRow}>
+            {FILTER_OPTIONS.map((option) => {
+              const isSelected = filter === option.value;
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  key={option.value}
+                  onPress={() => setFilter(option.value)}
+                  style={[styles.filterChip, isSelected && styles.filterChipSelected]}
+                >
+                  <Text
+                    style={[styles.filterChipText, isSelected && styles.filterChipTextSelected]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
 
         {isLoading ? (
           <View style={styles.loadingArea}>
-            <ActivityIndicator color="#205f4b" />
+            <ActivityIndicator color={colors.primary} />
             <Text style={styles.mutedText}>予定・タスクを読み込んでいます</Text>
           </View>
         ) : null}
@@ -92,18 +128,25 @@ export function SearchScreen({ db, user, onBack, onOpenItem }: SearchScreenProps
         ) : null}
 
         {!hasQuery ? (
-          <View style={styles.emptyArea}>
-            <Text style={styles.emptyTitle}>キーワードを入力してください</Text>
-            <Text style={styles.emptyText}>
+          <View style={styles.guideCard}>
+            <Text style={styles.guideTitle}>探したい言葉を入力してください</Text>
+            <Text style={styles.guideText}>
               タイトルやメモに含まれる言葉で、予定・タスクを探せます。
             </Text>
+            <View style={styles.guideList}>
+              <Text style={styles.guideBullet}>・「保育園」「病院」など場所や用事で探す</Text>
+              <Text style={styles.guideBullet}>・「支払い」「提出」など行動で探す</Text>
+              <Text style={styles.guideBullet}>・予定だけ、タスクだけに絞り込む</Text>
+            </View>
           </View>
         ) : null}
 
         {hasQuery && !isLoading && results.length === 0 ? (
-          <View style={styles.emptyArea}>
-            <Text style={styles.emptyTitle}>見つかりませんでした</Text>
-            <Text style={styles.emptyText}>別の言葉で検索してみてください。</Text>
+          <View style={styles.guideCard}>
+            <Text style={styles.guideTitle}>見つかりませんでした</Text>
+            <Text style={styles.guideText}>
+              別の言葉で検索するか、絞り込みを「すべて」に戻してみてください。
+            </Text>
           </View>
         ) : null}
 
@@ -141,56 +184,95 @@ function getAssigneePresentation(
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f7f7f2',
+    backgroundColor: colors.background,
     flex: 1,
   },
   content: {
-    gap: 18,
-    paddingBottom: 32,
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    gap: spacing.xl,
+    paddingBottom: spacing.xxl + spacing.md,
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.xl,
   },
   header: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.lg,
     justifyContent: 'space-between',
   },
+  headerTextArea: {
+    flex: 1,
+  },
   eyebrow: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
+    lineHeight: 19,
   },
   title: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '800',
     letterSpacing: 0,
-    marginTop: 4,
+    marginTop: spacing.sm,
   },
   headerButton: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 7,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 38,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.lg,
   },
   headerButtonText: {
-    color: '#205f4b',
+    color: colors.primary,
     fontSize: 13,
     fontWeight: '800',
   },
-  searchInput: {
-    backgroundColor: '#ffffff',
-    borderColor: '#cfd6d1',
-    borderRadius: 8,
+  searchCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    color: '#202124',
+    gap: spacing.lg,
+    padding: spacing.xl,
+    ...shadows.soft,
+  },
+  searchInput: {
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    color: colors.text,
     fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: 14,
+    minHeight: 50,
+    paddingHorizontal: spacing.xl,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  filterChip: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    flex: 1,
+    minHeight: 42,
+    justifyContent: 'center',
+  },
+  filterChipSelected: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
+  filterChipText: {
+    color: colors.textMuted,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  filterChipTextSelected: {
+    color: colors.primary,
   },
   sectionHeader: {
     alignItems: 'center',
@@ -198,54 +280,65 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionTitle: {
-    color: '#202124',
+    color: colors.text,
     fontSize: 18,
     fontWeight: '800',
   },
   countText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '700',
   },
   loadingArea: {
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
-    padding: 16,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
   mutedText: {
-    color: '#68706b',
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   errorText: {
-    color: '#b42318',
+    color: colors.danger,
     fontSize: 14,
     lineHeight: 20,
   },
-  emptyArea: {
-    backgroundColor: '#ffffff',
-    borderColor: '#d8ded9',
-    borderRadius: 8,
+  guideCard: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    gap: 8,
-    padding: 16,
+    gap: spacing.md,
+    padding: spacing.xl,
   },
-  emptyTitle: {
-    color: '#202124',
-    fontSize: 16,
+  guideTitle: {
+    color: colors.text,
+    fontSize: 17,
     fontWeight: '800',
+    lineHeight: 24,
   },
-  emptyText: {
-    color: '#68706b',
+  guideText: {
+    color: colors.textMuted,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 21,
+  },
+  guideList: {
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+  },
+  guideBullet: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '700',
+    lineHeight: 19,
   },
   itemList: {
-    gap: 12,
+    gap: spacing.md,
   },
 });
